@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Register</title>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: white; font-family: sans-serif; color: black; }
+        .container { width: 320px; padding: 25px; border: 2px solid black; border-radius: 10px; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid black; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: blue; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .toggle { margin-top: 15px; font-size: 0.8em; cursor: pointer; text-decoration: underline; }
+        .hidden { display: none; }
+        #status { margin-top: 15px; font-weight: bold; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="login-box">
+            <h2>Login</h2>
+            <input type="text" id="l-user" placeholder="Username">
+            <input type="password" id="l-pass" placeholder="Password">
+            <button onclick="sendData('login')">Login</button>
+            <p class="toggle" onclick="swap()">Need an account? Register</p>
+        </div>
+
+        <div id="reg-box" class="hidden">
+            <h2>Register</h2>
+            <input type="text" id="r-user" placeholder="Username">
+            <input type="password" id="r-pass" placeholder="Password">
+            <button onclick="sendData('register')">Register</button>
+            <p class="toggle" onclick="swap()">Have an account? Login</p>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // Update this URL if the one from Step 2 changed
+        const URL = 'https://script.google.com/macros/s/AKfycbw6hXwKHz_uiVKW6vLRnFf5y8ex_OryExi6LQdbwzB1levGXskaEOWzhUHUfNiDyUic/exec';
+
+        function swap() {
+            document.getElementById('login-box').classList.toggle('hidden');
+            document.getElementById('reg-box').classList.toggle('hidden');
+            document.getElementById('status').innerText = "";
+        }
+
+        function sendData(type) {
+            const user = type === 'login' ? document.getElementById('l-user').value : document.getElementById('r-user').value;
+            const pass = type === 'login' ? document.getElementById('l-pass').value : document.getElementById('r-pass').value;
+            const status = document.getElementById('status');
+
+            if(!user || !pass) { status.innerText = "Fill all fields"; return; }
+            
+            status.style.color = "blue";
+            status.innerText = "Connecting...";
+
+            fetch(URL, {
+                method: 'POST',
+                mode: 'no-cors', // Crucial for Google Scripts
+                cache: 'no-cache',
+                body: JSON.stringify({ action: type, username: user, password: pass })
+            }).then(() => {
+                status.style.color = "black";
+                status.innerText = "Request sent! Check your Sheet.";
+                if(type === 'login') {
+                    // Since 'no-cors' hides the response, we manually check the sheet
+                    // Or you can redirect here: window.location.href = "YOUR_PAGE.html";
+                }
+            }).catch(e => {
+                status.innerText = "Error: " + e;
+            });
+        }
+    </script>
+</body>
+</html>
